@@ -81,6 +81,14 @@ letter-spacing:.32em;font-weight:800;font-size:clamp(11px,1.1vw,16px);color:#ffd
 #camClose{position:absolute;right:3.5vw;top:12vh;z-index:40;background:linear-gradient(180deg,#b91c1c,#7f1d1d);color:#fff7e0;
 border:1px solid rgba(255,217,138,.7);border-radius:999px;padding:14px 26px;font-family:-apple-system,system-ui,sans-serif;
 font-weight:900;font-size:clamp(15px,1.6vw,23px);cursor:pointer;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+
+#camLoading{position:absolute;inset:0;z-index:16;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;
+background:radial-gradient(ellipse at center,rgba(28,15,8,.92),rgba(5,3,2,.97));font-family:-apple-system,system-ui,sans-serif;text-align:center}
+#camLoading.open{display:flex}
+#camLoading .spin{width:64px;height:64px;border-radius:50%;border:6px solid rgba(255,217,138,.25);border-top-color:#ffd98a;animation:camspin 1s linear infinite}
+@keyframes camspin{to{transform:rotate(360deg)}}
+#camLoading .lt{font-family:Georgia,serif;font-size:clamp(30px,4.5vw,64px);color:#ffe9b0}
+#camLoading .ls{letter-spacing:.32em;font-weight:800;font-size:clamp(11px,1.2vw,17px);color:#ffd98a}
 </style></head><body>
 <div id="bg"></div><div id="veil"></div>
 <div id="feed"></div>
@@ -101,7 +109,7 @@ font-weight:900;font-size:clamp(15px,1.6vw,23px);cursor:pointer;box-shadow:0 18p
  <div class="dockCard" data-mode="santa" data-gesture="Thumb_Up"><div class="hand">👍</div><div class="gname">Santa Beard</div><div class="gsign">thumbs up</div><div class="fill"></div></div>
  <div class="dockCard" data-mode="paint" data-gesture="Pointing_Up"><div class="hand">☝️</div><div class="gname">Light Painting</div><div class="gsign">point up</div><div class="fill"></div></div>
 </div>
-<div id="camOverlay"><iframe id="camFrame" title="North Pole Camera Games" allow="camera"></iframe><button id="camClose">✕ Back to cozy screen</button></div>
+<div id="camOverlay"><iframe id="camFrame" title="North Pole Camera Games" allow="camera"></iframe><div id="camLoading"><div class="spin"></div><div class="lt" id="camLoadingTitle">Loading game…</div><div class="ls">NORTH POLE CAMERA GAMES</div></div><button id="camClose">✕ Back to cozy screen</button></div>
 <div id="join"><h1>🎄 Message the TV</h1><p>Your message pops up on the big screen.</p>
 <input id="jname" placeholder="Your name" maxlength="24">
 <textarea id="jmsg" placeholder="Write something…" maxlength="140" rows="4"></textarea>
@@ -202,17 +210,33 @@ const cards=[...document.querySelectorAll('.dockCard')];
 let stream=null,recognizer=null,raf=0,holdGesture=null,holdStart=0,cooldownUntil=0,lastVideoTime=-1;
 function setLabel(t){label.textContent=t;}
 function clearHot(){cards.forEach(c=>{c.classList.remove('hot');c.style.setProperty('--p',0);});}
+const loading=document.getElementById('camLoading'),loadingTitle=document.getElementById('camLoadingTitle');
+let frameLoaded=false,pendingMode=null,revealTimer=0;
+frame.src='https://peter-duy.github.io/north-pole-camera-games/?embed=1';
+frame.addEventListener('load',()=>{frameLoaded=true;if(pendingMode)sendLaunch(pendingMode);});
+function sendLaunch(mode){
+  pendingMode=null;
+  try{frame.contentWindow.postMessage({source:'cozy',type:'launch',mode:mode},'*');}catch(e){}
+}
+window.addEventListener('message',e=>{
+  const d=e.data||{};if(d.source!=='npcg')return;
+  if(d.type==='ready'){clearTimeout(revealTimer);loading.classList.remove('open');}
+});
 function openGame(mode){
   if(overlay.classList.contains('open'))return;
   stopCamera();
-  frame.src='https://peter-duy.github.io/north-pole-camera-games/?mode='+mode;
-  overlay.classList.add('open');
+  const card=cards.find(c=>c.dataset.mode===mode);
+  loadingTitle.textContent=card?card.querySelector('.gname').textContent:'Loading game…';
+  overlay.classList.add('open');loading.classList.add('open');
+  if(frameLoaded)sendLaunch(mode);else pendingMode=mode;
+  clearTimeout(revealTimer);
+  revealTimer=setTimeout(()=>loading.classList.remove('open'),12000);
 }
 function closeGame(){
-  overlay.classList.remove('open');
-  frame.src='about:blank';
+  overlay.classList.remove('open');loading.classList.remove('open');
+  try{frame.contentWindow.postMessage({source:'cozy',type:'exit'},'*');}catch(e){}
   cooldownUntil=performance.now()+1500;
-  startCamera();
+  setTimeout(startCamera,800);
 }
 cards.forEach(c=>c.onclick=()=>openGame(c.dataset.mode));
 document.getElementById('camClose').onclick=closeGame;

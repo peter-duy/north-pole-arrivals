@@ -40,6 +40,9 @@ font-family:-apple-system,system-ui,sans-serif;box-shadow:0 16px 40px rgba(0,0,0
 #qrbox img{width:min(11.5vw,150px);display:block;border-radius:10px;background:#fff}
 #qrbox p{margin:10px 0 2px;font-weight:800;font-size:clamp(14px,1.5vw,21px)}
 #qrbox small{opacity:.85;font-size:clamp(11px,1.1vw,15px)}
+#musicBtn{position:absolute;left:3.5vw;bottom:3.5vh;z-index:30;background:rgba(10,10,16,.72);color:#ffe9b0;
+border:1px solid rgba(255,217,138,.55);border-radius:999px;padding:13px 22px;
+font-family:-apple-system,system-ui,sans-serif;font-weight:800;font-size:clamp(14px,1.5vw,20px);cursor:pointer;backdrop-filter:blur(8px)}
 /* join page */
 #join{display:none;position:absolute;inset:0;overflow:auto;background:linear-gradient(160deg,#1c0f08,#081426);
 padding:34px 22px;text-align:center;font-family:-apple-system,system-ui,sans-serif}
@@ -54,9 +57,10 @@ background:#b8860b;color:#fff;cursor:pointer}
 <div id="card"><div class="kicker" id="kicker">THE NORTH POLE GAMES</div>
 <div id="headline">Welcome in.<br>Get cozy.</div>
 <div id="answer"></div><div id="tline"><i id="tfill"></i></div>
-<div id="subline">Food arrives at 8:30 tonight.</div>
+<div id="subline">Food arrives at 8:30. Game night after.</div>
 <div id="count"></div></div>
 <div id="qrbox"><img alt="QR code to post a message"><p>Post to the TV</p><small>Scan, write, watch it pop up</small></div>
+<button id="musicBtn">🎵 Tap for Christmas music</button>
 <div id="join"><h1>🎄 Message the TV</h1><p>Your message pops up on the big screen.</p>
 <input id="jname" placeholder="Your name" maxlength="24">
 <textarea id="jmsg" placeholder="Write something…" maxlength="140" rows="4"></textarea>
@@ -67,7 +71,7 @@ var TOPIC="northpolegames-npg-kev-arwen-2026-x7k2";
 var params=new URLSearchParams(location.search);
 if(params.has('join')){
  document.getElementById('join').style.display='block';
- ['bg','veil','feed','card','qrbox'].forEach(function(id){document.getElementById(id).style.display='none'});
+ ['bg','veil','feed','card','qrbox','musicBtn'].forEach(function(id){document.getElementById(id).style.display='none'});
  document.getElementById('send').onclick=function(){
   var n=document.getElementById('jname').value.trim()||'Anonymous Elf';
   var m=document.getElementById('jmsg').value.trim();if(!m)return;
@@ -111,13 +115,13 @@ if(params.has('join')){
  var target=new Date('2026-12-19T20:30:00-05:00'),countEl=document.getElementById('count');
  function tick(){var s=Math.max(0,Math.floor((target-Date.now())/1000));
   var h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;
-  countEl.textContent=s===0?'Food is here':('Food arrives in '+(h>0?h+'h ':'')+m+'m '+String(ss).padStart(2,'0')+'s')}
+  countEl.textContent=s===0?'Let the games begin':('Game night begins in '+(h>0?h+'h ':'')+m+'m '+String(ss).padStart(2,'0')+'s')}
  tick();setInterval(tick,1000);
  // cinema rotation: cozy card, trivia, cozy card, trivia...
  var kicker=document.getElementById('kicker'),head=document.getElementById('headline'),
      sub=document.getElementById('subline'),ans=document.getElementById('answer'),
      card=document.getElementById('card');
- var cozy=[['THE NORTH POLE GAMES','Welcome in.<br>Get cozy.','Food arrives at 8:30. Games after. Eight games, eighty points.'],
+ var cozy=[['THE NORTH POLE GAMES','Welcome in.<br>Get cozy.','Food arrives at 8:30. Eight games, eighty points.'],
   ['TONIGHT','Team Santa<br>vs Team Grinch','The finale is Grab the Mic. Hydrate accordingly.'],
   ['A WORD FROM JOE','“I have been<br>rehearsing all week.”','Grandfather Joe will not be taking questions.'],
   ['TONIGHT','The couch<br>has seen things','Find a seat. Find your team. Find your courage.']];
@@ -140,5 +144,17 @@ if(params.has('join')){
     tf.style.transition='width 29.5s linear';tf.style.width='100%'})})},32500);
   setTimeout(cozyCard,62000)}
  setTimeout(triviaCard,22000);
+ // 2+ hours of Christmas music: 32 carols shuffled and looped
+ var TRACKS=["https://archive.org/download/christmas_carols_2006_librivox/01_oholynight_krs.mp3", "https://archive.org/download/christmas_carols_2006_librivox/02_boars_head_carol_ks.mp3", "https://archive.org/download/christmas_carols_2006_librivox/03_godrestyemerry_dy.mp3", "https://archive.org/download/christmas_carols_2006_librivox/04_good_king_wenceslas_add.mp3", "https://archive.org/download/christmas_carols_2006_librivox/05_herewecomeawassailing_cg.mp3", "https://archive.org/download/christmas_carols_2006_librivox/06_Joy-to-the-World_KB.mp3.mp3", "https://archive.org/download/christmas_carols_2006_librivox/07_iheardthebellsonchristmasday_klh.mp3", "https://archive.org/download/christmas_carols_2006_librivox/08_donanobispacem_skve.mp3", "https://archive.org/download/christmas_carols_2006_librivox/09_thefirstnoel_cg.mp3", "https://archive.org/download/christmas_carols_2006_librivox/10_Coventry-Carol_KB.mp3", "https://archive.org/download/christmas_carols_2006_librivox/11_itcameuponthemidnightclear_klh.mp3", "https://archive.org/download/christmas_carols_2006_librivox/12_awayinamanger_krs.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/01.01.%20Adeste%20Fidelis.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/01.02.%20It%20Came%20Upon%20A%20Midnight%20Clear.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/01.03.%20O%20Little%20Town%20Of%20Bethlehem.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/01.04.%20The%20First%20Noel.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/01.05.%20Angels%20We%20Have%20Heard%20On%20High.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/01.06.%20God%20Rest%20Ye%20Merry%20Gentlemen.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/01.07.%20What%20Child%20Is%20This.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/01.08.%20Good%20King%20Wenceslaus.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/01.09.%20Rejoice%2C%20Rejoice%2C%20Believers.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/01.10.%20Chirstman%20Awake.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/02.01.%20White%20Christmas.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/02.02.%20Joy%20To%20The%20World.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/02.03.%20Oh%20Come%20Oh%20Come%20Emmanuel.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/02.04.%20Hark%20The%20Herald%20Angels%20Sing.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/02.05.%20Silent%20Night%2C%20Holy%20Night.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/02.06.%20Good%20Christian%20Men%20Rejoice.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/02.07.%20We%20Three%20Kings.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/02.08.%20Lo%21%20How%20A%20Rose%20E%27Er%20Blooimg.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/02.09.%20Away%20In%20The%20Manger.mp3", "https://archive.org/download/lp_20-christmas-carols-organ-and-chimes_eric-silver/disc1/02.10.%20Jingle%20Bells.mp3"],order=TRACKS.slice().sort(function(){return Math.random()-.5}),ti=0;
+ var audio=new Audio();audio.volume=.35;audio.preload='auto';
+ var mBtn=document.getElementById('musicBtn'),playing=false;
+ function nextTrack(){audio.src=order[ti%order.length];ti++;
+  if(ti%order.length===0)order.sort(function(){return Math.random()-.5});
+  audio.play().catch(function(){})}
+ audio.addEventListener('ended',nextTrack);
+ audio.addEventListener('error',function(){if(playing)setTimeout(nextTrack,800)});
+ mBtn.onclick=function(){if(playing){audio.pause();playing=false;mBtn.textContent='🎵 Tap for Christmas music'}
+  else{playing=true;mBtn.textContent='🔇 Music on — tap to mute';
+   if(audio.src)audio.play().catch(function(){});else nextTrack()}};
 }
 </script></body></html>

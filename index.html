@@ -42,6 +42,10 @@ font-family:-apple-system,system-ui,sans-serif;box-shadow:0 16px 40px rgba(0,0,0
 #qrbox img{width:min(11.5vw,150px);display:block;border-radius:10px;background:#fff}
 #qrbox p{margin:10px 0 2px;font-weight:800;font-size:clamp(14px,1.5vw,21px)}
 #qrbox small{opacity:.85;font-size:clamp(11px,1.1vw,15px)}
+#startBtn{position:absolute;right:3.5vw;top:3.5vh;z-index:30;background:linear-gradient(180deg,#b91c1c,#7f1d1d);
+color:#fff7e0;text-decoration:none;border:1px solid rgba(255,217,138,.7);border-radius:999px;padding:16px 30px;
+font-family:-apple-system,system-ui,sans-serif;font-weight:900;letter-spacing:.04em;
+font-size:clamp(16px,1.8vw,26px);box-shadow:0 18px 50px rgba(0,0,0,.5)}
 /* join page */
 #join{display:none;position:absolute;inset:0;overflow:auto;background:linear-gradient(160deg,#1c0f08,#081426);
 padding:34px 22px;text-align:center;font-family:-apple-system,system-ui,sans-serif}
@@ -59,6 +63,7 @@ background:#b8860b;color:#fff;cursor:pointer}
 <div id="subline">Food arrives at 8:30. Game night after.</div>
 <div id="count"></div></div>
 <div id="qrbox"><img alt="QR code to post a message"><p>Post to the TV</p><small>Scan, write, watch it pop up</small></div>
+<a id="startBtn" href="https://peter-duy.github.io/christmas-game-night/">▶ Start Game Night</a>
 <div id="join"><h1>🎄 Message the TV</h1><p>Your message pops up on the big screen.</p>
 <input id="jname" placeholder="Your name" maxlength="24">
 <textarea id="jmsg" placeholder="Write something…" maxlength="140" rows="4"></textarea>
@@ -69,7 +74,7 @@ var ENDPOINT="https://script.google.com/macros/s/AKfycbxfNbeyxW103OJcI500joIiYzj
 var params=new URLSearchParams(location.search);
 if(params.has('join')){
  document.getElementById('join').style.display='block';
- ['bg','veil','feed','card','qrbox'].forEach(function(id){document.getElementById(id).style.display='none'});
+ ['bg','veil','feed','card','qrbox','startBtn'].forEach(function(id){document.getElementById(id).style.display='none'});
  document.getElementById('send').onclick=function(){
   var n=document.getElementById('jname').value.trim()||'Anonymous Elf';
   var m=document.getElementById('jmsg').value.trim();if(!m)return;

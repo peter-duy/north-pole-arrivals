@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The North Pole Games</title>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#120a06;color:#fff;
 font-family:Georgia,'Times New Roman',serif;overflow:hidden}
@@ -70,10 +71,17 @@ if(params.has('join')){
  document.getElementById('send').onclick=function(){
   var n=document.getElementById('jname').value.trim()||'Anonymous Elf';
   var m=document.getElementById('jmsg').value.trim();if(!m)return;
-  fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body:JSON.stringify({n:n,m:m})})
-   .then(function(){document.getElementById('sent').textContent='Sent. Watch the TV.';
-    document.getElementById('jmsg').value=''})
-   .catch(function(){document.getElementById('sent').textContent='Could not send. Check your connection and try again.'})};
+  var payload=JSON.stringify({n:n,m:m}),done=false;
+  function ok(){if(done)return;done=true;
+   document.getElementById('sent').textContent='Sent. Watch the TV.';
+   document.getElementById('jmsg').value=''}
+  fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body:payload}).then(function(r){if(r.ok)ok()}).catch(function(){});
+  ['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'].forEach(function(url){
+   try{var c=mqtt.connect(url,{connectTimeout:7000,reconnectPeriod:0});
+    c.on('connect',function(){c.publish('northpolegames/'+TOPIC+'/msg/'+Date.now(),payload,{retain:true,qos:1},function(){ok();c.end()})});
+    c.on('error',function(){c.end(true)})}catch(e){}});
+  setTimeout(function(){if(!done)document.getElementById('sent').textContent='Still sending… keep this page open a few seconds.'},6000);
+  setTimeout(function(){if(!done)document.getElementById('sent').textContent='Could not send. Check your connection and try again.'},15000)};
 }else{
  document.querySelector('#qrbox img').src=QR;
  // backgrounds
@@ -91,6 +99,11 @@ if(params.has('join')){
   setTimeout(function(){d.className='pop out';setTimeout(function(){d.remove()},900)},45000)}
  pop('Grandfather Joe','Welcome, contestants. The North Pole is watching.');
  pop('North Pole News','Scan the code on the right and your message pops up right here.');
+ ['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'].forEach(function(url){
+  try{var c=mqtt.connect(url,{connectTimeout:8000,reconnectPeriod:4000});
+   c.on('connect',function(){c.subscribe('northpolegames/'+TOPIC+'/msg/#')});
+   c.on('message',function(topic,payload){try{var o=JSON.parse(payload.toString());
+    if(o.n&&o.m)pop(o.n,o.m)}catch(e){}})}catch(e){}});
  try{var es=new EventSource('https://ntfy.sh/'+TOPIC+'/sse?since=12h');
   es.onmessage=function(e){try{var o=JSON.parse(JSON.parse(e.data).message);
    if(o.n&&o.m)pop(o.n,o.m)}catch(err){}}}catch(e){}

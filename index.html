@@ -54,6 +54,33 @@ padding:34px 22px;text-align:center;font-family:-apple-system,system-ui,sans-ser
 border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;margin:9px auto;display:block}
 #join button{width:100%;max-width:520px;padding:20px;font-size:22px;font-weight:900;border:0;border-radius:16px;
 background:#b8860b;color:#fff;cursor:pointer}
+
+/* camera games dock + inset, bottom row */
+#dock{position:absolute;left:3.5vw;bottom:3.5vh;z-index:25;display:flex;gap:12px;font-family:-apple-system,system-ui,sans-serif}
+.dockCard{position:relative;overflow:hidden;cursor:pointer;border:1px solid rgba(255,217,138,.55);background:rgba(10,10,16,.72);backdrop-filter:blur(8px);
+border-radius:18px;padding:14px 18px;text-align:center;color:#fff;box-shadow:0 16px 40px rgba(0,0,0,.5);transition:transform .2s,border-color .2s}
+.dockCard:hover{transform:translateY(-4px);border-color:#ffd98a}
+.dockCard .fill{position:absolute;left:0;bottom:0;height:6px;width:calc(var(--p,0)*100%);background:#ffd98a}
+.dockCard.hot{border-color:#ffd98a;transform:translateY(-4px) scale(1.04)}
+.dockCard .hand{font-size:clamp(26px,3vw,44px);line-height:1}
+.dockCard .gname{font-weight:800;font-size:clamp(12px,1.25vw,19px);margin-top:6px;white-space:nowrap}
+.dockCard .gsign{opacity:.8;font-size:clamp(10px,1vw,14px)}
+#camBox{position:absolute;left:3.5vw;bottom:calc(3.5vh + 132px);z-index:25;width:min(19vw,340px);aspect-ratio:16/9;
+border-radius:18px;overflow:hidden;border:1px solid rgba(255,217,138,.55);background:rgba(10,10,16,.72);
+box-shadow:0 16px 40px rgba(0,0,0,.5);font-family:-apple-system,system-ui,sans-serif}
+#camBox video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#camLabel{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;background:linear-gradient(transparent,rgba(0,0,0,.85));
+font-weight:800;font-size:clamp(12px,1.2vw,18px);color:#ffe9b0;text-align:center}
+#camEnable{position:absolute;inset:0;width:100%;border:0;background:rgba(10,10,16,.55);color:#ffe9b0;cursor:pointer;
+font-family:-apple-system,system-ui,sans-serif;font-weight:900;font-size:clamp(15px,1.6vw,23px)}
+#dockLabel{position:absolute;left:3.5vw;bottom:calc(3.5vh + 132px + min(10.7vw,191px) + 10px);z-index:25;font-family:-apple-system,system-ui,sans-serif;
+letter-spacing:.32em;font-weight:800;font-size:clamp(11px,1.1vw,16px);color:#ffd98a;text-shadow:0 2px 12px #000}
+#camOverlay{position:absolute;inset:0;z-index:15;display:none;background:#000}
+#camOverlay.open{display:block}
+#camFrame{width:100%;height:100%;border:0}
+#camClose{position:absolute;right:3.5vw;top:12vh;z-index:40;background:linear-gradient(180deg,#b91c1c,#7f1d1d);color:#fff7e0;
+border:1px solid rgba(255,217,138,.7);border-radius:999px;padding:14px 26px;font-family:-apple-system,system-ui,sans-serif;
+font-weight:900;font-size:clamp(15px,1.6vw,23px);cursor:pointer;box-shadow:0 18px 50px rgba(0,0,0,.5)}
 </style></head><body>
 <div id="bg"></div><div id="veil"></div>
 <div id="feed"></div>
@@ -64,6 +91,17 @@ background:#b8860b;color:#fff;cursor:pointer}
 <div id="count"></div></div>
 <div id="qrbox"><img alt="QR code to post a message"><p>Post to the TV</p><small>Scan, write, watch it pop up</small></div>
 <a id="startBtn" href="https://peter-duy.github.io/christmas-game-night/">▶ Start Game Night</a>
+
+<div id="dockLabel">CAMERA GAMES · HOLD THE HAND SIGN OR TAP</div>
+<div id="camBox"><video id="camVideo" autoplay playsinline muted></video><div id="camLabel">Starting camera…</div><button id="camEnable" hidden>Tap to turn camera on</button></div>
+<div id="dock">
+ <div class="dockCard" data-mode="snowball" data-gesture="Closed_Fist"><div class="hand">✊</div><div class="gname">Snowball Fight</div><div class="gsign">fist</div><div class="fill"></div></div>
+ <div class="dockCard" data-mode="ornament" data-gesture="Open_Palm"><div class="hand">🖐️</div><div class="gname">Ornament Catch</div><div class="gsign">open palm</div><div class="fill"></div></div>
+ <div class="dockCard" data-mode="tree" data-gesture="Victory"><div class="hand">✌️</div><div class="gname">Christmas Tree</div><div class="gsign">peace sign</div><div class="fill"></div></div>
+ <div class="dockCard" data-mode="santa" data-gesture="Thumb_Up"><div class="hand">👍</div><div class="gname">Santa Beard</div><div class="gsign">thumbs up</div><div class="fill"></div></div>
+ <div class="dockCard" data-mode="paint" data-gesture="Pointing_Up"><div class="hand">☝️</div><div class="gname">Light Painting</div><div class="gsign">point up</div><div class="fill"></div></div>
+</div>
+<div id="camOverlay"><iframe id="camFrame" title="North Pole Camera Games" allow="camera"></iframe><button id="camClose">✕ Back to cozy screen</button></div>
 <div id="join"><h1>🎄 Message the TV</h1><p>Your message pops up on the big screen.</p>
 <input id="jname" placeholder="Your name" maxlength="24">
 <textarea id="jmsg" placeholder="Write something…" maxlength="140" rows="4"></textarea>
@@ -152,4 +190,88 @@ if(params.has('join')){
   setTimeout(cozyCard,62000)}
  setTimeout(triviaCard,22000);
 }
-</script></body></html>
+</script>
+<script type="module">
+// Hand-sign activation on the cozy screen: camera inset + MediaPipe Gesture Recognizer.
+const joinMode=new URLSearchParams(location.search).has('join');
+const dock=document.getElementById('dock'),dockLabel=document.getElementById('dockLabel'),
+camBox=document.getElementById('camBox'),video=document.getElementById('camVideo'),
+label=document.getElementById('camLabel'),enableBtn=document.getElementById('camEnable'),
+overlay=document.getElementById('camOverlay'),frame=document.getElementById('camFrame');
+const cards=[...document.querySelectorAll('.dockCard')];
+let stream=null,recognizer=null,raf=0,holdGesture=null,holdStart=0,cooldownUntil=0,lastVideoTime=-1;
+function setLabel(t){label.textContent=t;}
+function clearHot(){cards.forEach(c=>{c.classList.remove('hot');c.style.setProperty('--p',0);});}
+function openGame(mode){
+  if(overlay.classList.contains('open'))return;
+  stopCamera();
+  frame.src='https://peter-duy.github.io/north-pole-camera-games/?mode='+mode;
+  overlay.classList.add('open');
+}
+function closeGame(){
+  overlay.classList.remove('open');
+  frame.src='about:blank';
+  cooldownUntil=performance.now()+1500;
+  startCamera();
+}
+cards.forEach(c=>c.onclick=()=>openGame(c.dataset.mode));
+document.getElementById('camClose').onclick=closeGame;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))closeGame();});
+function stopCamera(){
+  cancelAnimationFrame(raf);
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  video.srcObject=null;clearHot();holdGesture=null;
+}
+async function loadRecognizer(){
+  if(recognizer)return recognizer;
+  setLabel('Loading hand signs…');
+  const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.mjs');
+  const fileset=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm');
+  const opts={baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task',delegate:'GPU'},runningMode:'VIDEO',numHands:2};
+  try{recognizer=await vision.GestureRecognizer.createFromOptions(fileset,opts);}
+  catch(e){opts.baseOptions.delegate='CPU';recognizer=await vision.GestureRecognizer.createFromOptions(fileset,opts);}
+  return recognizer;
+}
+async function startCamera(){
+  if(joinMode||stream)return;
+  enableBtn.hidden=true;setLabel('Starting camera…');
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}});
+    video.srcObject=stream;await video.play();
+    await loadRecognizer();
+    setLabel('Show a hand sign');
+    lastVideoTime=-1;raf=requestAnimationFrame(loop);
+  }catch(e){
+    console.warn('cozy camera',e);
+    setLabel('Camera blocked. Tap a game, or tap here to retry.');
+    enableBtn.hidden=false;
+  }
+}
+enableBtn.onclick=startCamera;
+function loop(now){
+  raf=requestAnimationFrame(loop);
+  if(!recognizer||!stream||video.readyState<2||video.currentTime===lastVideoTime)return;
+  lastVideoTime=video.currentTime;
+  let result;
+  try{result=recognizer.recognizeForVideo(video,now);}catch(e){return;}
+  let best=null;
+  for(const hand of (result.gestures||[])){
+    const g=hand&&hand[0];
+    if(g&&g.score>=0.6&&(!best||g.score>best.score))best=g;
+  }
+  const card=best?cards.find(c=>c.dataset.gesture===best.categoryName):null;
+  if(!card||now<cooldownUntil){
+    holdGesture=null;clearHot();
+    if(now>=cooldownUntil)setLabel(best?'Hand seen. Make a game sign.':'Show a hand sign');
+    return;
+  }
+  if(holdGesture!==best.categoryName){holdGesture=best.categoryName;holdStart=now;clearHot();card.classList.add('hot');}
+  const p=Math.min(1,(now-holdStart)/1200);
+  card.style.setProperty('--p',p);
+  setLabel(card.querySelector('.gname').textContent+': keep holding…');
+  if(p>=1){const mode=card.dataset.mode;holdGesture=null;clearHot();openGame(mode);}
+}
+if(joinMode){dock.style.display='none';dockLabel.style.display='none';camBox.style.display='none';}
+else startCamera();
+</script>
+</body></html>

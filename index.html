@@ -109,7 +109,7 @@ background:radial-gradient(ellipse at center,rgba(28,15,8,.92),rgba(5,3,2,.97));
  <div class="dockCard" data-mode="santa" data-gesture="Thumb_Up"><div class="hand">👍</div><div class="gname">Santa Beard</div><div class="gsign">thumbs up</div><div class="fill"></div></div>
  <div class="dockCard" data-mode="paint" data-gesture="Pointing_Up"><div class="hand">☝️</div><div class="gname">Light Painting</div><div class="gsign">point up</div><div class="fill"></div></div>
 </div>
-<div id="camOverlay"><iframe id="camFrame" title="North Pole Camera Games" allow="camera"></iframe><div id="camLoading"><div class="spin"></div><div class="lt" id="camLoadingTitle">Loading game…</div><div class="ls">NORTH POLE CAMERA GAMES</div></div><button id="camClose">✕ Back to cozy screen</button></div>
+<div id="camOverlay"><iframe id="camFrame" title="North Pole Camera Games" allow="camera"></iframe><div id="camLoading"><div class="spin"></div><div class="lt" id="camLoadingTitle">Loading game…</div><div class="ls">NORTH POLE CAMERA GAMES</div></div><button id="camClose">✕ Back to Cozy Night</button></div>
 <div id="join"><h1>🎄 Message the TV</h1><p>Your message pops up on the big screen.</p>
 <input id="jname" placeholder="Your name" maxlength="24">
 <textarea id="jmsg" placeholder="Write something…" maxlength="140" rows="4"></textarea>
@@ -221,6 +221,7 @@ function sendLaunch(mode){
 window.addEventListener('message',e=>{
   const d=e.data||{};if(d.source!=='npcg')return;
   if(d.type==='ready'){clearTimeout(revealTimer);loading.classList.remove('open');}
+  if(d.type==='exit-request'){closeGame();}
 });
 function openGame(mode){
   if(overlay.classList.contains('open'))return;

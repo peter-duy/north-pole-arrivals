@@ -94,7 +94,6 @@ background:radial-gradient(ellipse at center,rgba(28,15,8,.92),rgba(5,3,2,.97));
 border-radius:999px;padding:4px 11px;font-weight:800;font-size:clamp(11px,1vw,15px);color:#ffe9b0;backdrop-filter:blur(6px)}
 #energyWrap{position:absolute;left:10px;right:10px;bottom:34px;z-index:3;height:5px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
 #energyFill{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#2e7d32,#ffd98a,#b91c1c);transition:width .25s ease}
-#confetti{position:absolute;inset:0;z-index:26;pointer-events:none}
 
 #seqPrompt{position:absolute;left:50%;bottom:calc(3.5vh + 150px);transform:translateX(-50%) translateY(12px);z-index:27;
 display:flex;align-items:center;gap:18px;padding:16px 28px;border-radius:999px;opacity:0;pointer-events:none;
@@ -118,7 +117,6 @@ font-family:-apple-system,system-ui,sans-serif;transition:opacity .7s ease,trans
 <div id="qrbox"><img alt="QR code to post a message"><p>Post to the TV</p><small>Scan, write, watch it pop up</small></div>
 <a id="startBtn" href="https://peter-duy.github.io/christmas-game-night/">▶ Start Game Night</a>
 
-<canvas id="confetti"></canvas>
 <div id="camBox"><video id="camVideo" autoplay playsinline muted></video><div id="elfPill">🎄 – elves</div><div id="energyWrap"><i id="energyFill"></i></div><div id="camLabel">Starting camera…</div><button id="camEnable" hidden>Tap to turn camera on</button></div>
 <div id="dock">
  <div class="dockCard" data-mode="snowball" data-gesture="Closed_Fist"><div class="hand">✊</div><div class="gname">Snowball Fight</div><div class="gsign">fist</div><div class="fill"></div></div>
@@ -228,7 +226,7 @@ label=document.getElementById('camLabel'),enableBtn=document.getElementById('cam
 overlay=document.getElementById('camOverlay'),frame=document.getElementById('camFrame');
 const cards=[...document.querySelectorAll('.dockCard')];
 let stream=null,recognizer=null,faceDetector=null,raf=0,holdGesture=null,holdStart=0,cooldownUntil=0,lastVideoTime=-1;
-let energy=0,lastMotionAt=0,lastFaceAt=0,prevFrame=null,confettiUntil=0,energyHotSince=0;
+let energy=0,lastMotionAt=0,lastFaceAt=0,prevFrame=null,energyHotSince=0;
 const elfPill=document.getElementById('elfPill'),energyFill=document.getElementById('energyFill');
 function setLabel(t){label.textContent=t;}
 function clearHot(){cards.forEach(c=>{c.classList.remove('hot');c.style.setProperty('--p',0);});}
@@ -318,7 +316,7 @@ function updateEnergy(now){
       energyFill.style.width=Math.round(energy*100)+'%';
       if(energy>0.72){
         if(!energyHotSince)energyHotSince=now;
-        else if(now-energyHotSince>900&&now>confettiUntil){burstConfetti();energyHotSince=0;}
+        else if(now-energyHotSince>900){energyHotSince=0;}
       }else energyHotSince=0;
     }
     prevFrame=gray;
@@ -332,34 +330,6 @@ function updateElves(now){
     elfPill.textContent='🎄 '+n+(n===1?' elf':' elves');
   }catch(e){}
 }
-const confCanvas=document.getElementById('confetti'),confCtx=confCanvas.getContext('2d');
-let particles=[],confRaf=0;
-function burstConfetti(){
-  confettiUntil=performance.now()+25000;
-  confCanvas.width=innerWidth;confCanvas.height=innerHeight;
-  const colors=['#ffd98a','#b91c1c','#2e7d32','#fff7e0','#d4a017'];
-  for(let i=0;i<130;i++)particles.push({
-    x:Math.random()*confCanvas.width,y:-20-Math.random()*confCanvas.height*0.35,
-    vx:(Math.random()-0.5)*2.2,vy:2+Math.random()*3.4,
-    w:5+Math.random()*7,h:8+Math.random()*10,
-    rot:Math.random()*Math.PI,vr:(Math.random()-0.5)*0.22,
-    color:colors[i%colors.length],life:1});
-  if(!confRaf)confRaf=requestAnimationFrame(confettiTick);
-}
-function confettiTick(){
-  confCtx.clearRect(0,0,confCanvas.width,confCanvas.height);
-  particles=particles.filter(p=>p.y<confCanvas.height+30&&p.life>0);
-  for(const p of particles){
-    p.x+=p.vx+Math.sin(p.rot*3)*0.8;p.y+=p.vy;p.rot+=p.vr;
-    if(p.y>confCanvas.height*0.72)p.life-=0.012;
-    confCtx.save();confCtx.translate(p.x,p.y);confCtx.rotate(p.rot);
-    confCtx.globalAlpha=Math.max(0,Math.min(1,p.life));confCtx.fillStyle=p.color;
-    confCtx.fillRect(-p.w/2,-p.h/2,p.w,p.h);confCtx.restore();
-  }
-  confRaf=particles.length?requestAnimationFrame(confettiTick):0;
-  if(!particles.length)confCtx.clearRect(0,0,confCanvas.width,confCanvas.height);
-}
-window.__burstConfetti=burstConfetti;
 
 // Start Game Night sequence: hold both hands up to summon, then fist -> open palm -> peace.
 const seqPrompt=document.getElementById('seqPrompt');
@@ -394,7 +364,6 @@ function updateSequence(now,handGestures,handCount){
   if(now-seqHoldSince<750)return;
   seqStep++;seqHoldGesture=null;seqDeadline=now+25000;renderSeq();
   if(seqStep>=SEQ.length){
-    burstConfetti();
     setLabel('Game night begins');
     setTimeout(()=>{location.href='https://peter-duy.github.io/christmas-game-night/';},1400);
     seqArmed=false;

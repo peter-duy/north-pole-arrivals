@@ -102,10 +102,9 @@ box-shadow:0 0 42px rgba(255,217,138,.35),0 18px 50px rgba(0,0,0,.5);
 font-family:-apple-system,system-ui,sans-serif;transition:opacity .7s ease,transform .7s ease}
 #seqPrompt.open{opacity:1;transform:translateX(-50%) translateY(0)}
 #seqPrompt .seqLabel{letter-spacing:.28em;font-weight:800;font-size:clamp(10px,1vw,14px);color:#ffd98a;white-space:nowrap}
-#seqPrompt .seqStep{font-size:clamp(30px,3.4vw,50px);line-height:1;opacity:.32;filter:grayscale(.6);transition:all .35s ease}
-#seqPrompt .seqStep.next{opacity:.85;filter:none;transform:scale(1.12);text-shadow:0 0 22px rgba(255,217,138,.9)}
-#seqPrompt .seqStep.done{opacity:1;filter:none;transform:scale(1.05)}
-#seqPrompt .seqArrow{color:rgba(255,233,176,.6);font-weight:900}
+#seqPrompt .seqStep{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.22);border:1px solid rgba(255,217,138,.5);transition:all .35s ease}
+#seqPrompt .seqStep.next{background:rgba(255,217,138,.45);box-shadow:0 0 14px rgba(255,217,138,.75)}
+#seqPrompt .seqStep.done{background:#ffd21f;border-color:#ffd21f;box-shadow:0 0 18px rgba(255,210,31,.95)}
 </style></head><body>
 <div id="bg"></div><div id="veil"></div>
 <div id="feed"></div>
@@ -126,7 +125,7 @@ font-family:-apple-system,system-ui,sans-serif;transition:opacity .7s ease,trans
  <div class="dockCard" data-mode="paint" data-gesture="Pointing_Up"><div class="hand">☝️</div><div class="gname">Light Painting</div><div class="gsign">point up</div><div class="fill"></div></div>
 </div>
 
-<div id="seqPrompt"><span class="seqLabel">BEGIN GAME NIGHT</span><span class="seqStep" data-seq="Closed_Fist">✊</span><span class="seqArrow">→</span><span class="seqStep" data-seq="Open_Palm">🖐️</span><span class="seqArrow">→</span><span class="seqStep" data-seq="Victory">✌️</span></div>
+<div id="seqPrompt"><span class="seqLabel">COMPLETE THE SEQUENCE</span><span class="seqStep" data-seq="Closed_Fist"></span><span class="seqStep" data-seq="Open_Palm"></span><span class="seqStep" data-seq="Victory"></span></div>
 <div id="camOverlay"><iframe id="camFrame" title="North Pole Camera Games" allow="camera"></iframe><div id="camLoading"><div class="spin"></div><div class="lt" id="camLoadingTitle">Loading game…</div><div class="ls">NORTH POLE CAMERA GAMES</div></div><button id="camClose">✕ Back to Cozy Night</button></div>
 <div id="join"><h1>🎄 Message the TV</h1><p>Your message pops up on the big screen.</p>
 <input id="jname" placeholder="Your name" maxlength="24">
@@ -351,7 +350,7 @@ function updateSequence(now,handGestures,handCount){
       if(!bothSince)bothSince=now;
       else if(now-bothSince>1000){
         seqArmed=true;seqStep=0;seqDeadline=now+25000;seqHoldGesture=null;renderSeq();
-        setLabel('Fist, open palm, peace sign');
+        setLabel('Complete the sequence');
       }
     }else bothSince=0;
     return;

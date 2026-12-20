@@ -93,16 +93,6 @@ background:radial-gradient(ellipse at center,rgba(28,15,8,.92),rgba(5,3,2,.97));
 #elfPill{position:absolute;top:8px;left:8px;z-index:3;background:rgba(10,10,16,.62);border:1px solid rgba(255,217,138,.45);
 border-radius:999px;padding:4px 11px;font-weight:800;font-size:clamp(11px,1vw,15px);color:#ffe9b0;backdrop-filter:blur(6px)}
 
-#seqPrompt{position:absolute;left:50%;bottom:calc(3.5vh + 150px);transform:translateX(-50%) translateY(12px);z-index:27;
-display:flex;align-items:center;gap:18px;padding:16px 28px;border-radius:999px;opacity:0;pointer-events:none;
-background:rgba(10,10,16,.66);border:1px solid rgba(255,217,138,.65);backdrop-filter:blur(10px);
-box-shadow:0 0 42px rgba(255,217,138,.35),0 18px 50px rgba(0,0,0,.5);
-font-family:-apple-system,system-ui,sans-serif;transition:opacity .7s ease,transform .7s ease}
-#seqPrompt.open{opacity:1;transform:translateX(-50%) translateY(0)}
-#seqPrompt .seqLabel{letter-spacing:.28em;font-weight:800;font-size:clamp(10px,1vw,14px);color:#ffd98a;white-space:nowrap}
-#seqPrompt .seqStep{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.22);border:1px solid rgba(255,217,138,.5);transition:all .35s ease}
-#seqPrompt .seqStep.next{background:rgba(255,217,138,.45);box-shadow:0 0 14px rgba(255,217,138,.75)}
-#seqPrompt .seqStep.done{background:#ffd21f;border-color:#ffd21f;box-shadow:0 0 18px rgba(255,210,31,.95)}
 </style></head><body>
 <div id="bg"></div><div id="veil"></div>
 <div id="feed"></div>
@@ -123,7 +113,6 @@ font-family:-apple-system,system-ui,sans-serif;transition:opacity .7s ease,trans
  <div class="dockCard" data-mode="paint" data-gesture="Pointing_Up"><div class="hand">☝️</div><div class="gname">Light Painting</div><div class="gsign">point up</div><div class="fill"></div></div>
 </div>
 
-<div id="seqPrompt"><span class="seqLabel">COMPLETE THE SEQUENCE</span><span class="seqStep" data-seq="Closed_Fist"></span><span class="seqStep" data-seq="Open_Palm"></span><span class="seqStep" data-seq="Victory"></span></div>
 <div id="camOverlay"><iframe id="camFrame" title="North Pole Camera Games" allow="camera"></iframe><div id="camLoading"><div class="spin"></div><div class="lt" id="camLoadingTitle">Loading game…</div><div class="ls">NORTH POLE CAMERA GAMES</div></div><button id="camClose">✕ Back to Cozy Night</button></div>
 <div id="join"><h1>🎄 Message the TV</h1><p>Your message pops up on the big screen.</p>
 <input id="jname" placeholder="Your name" maxlength="24">
@@ -305,44 +294,6 @@ function updateElves(now){
   }catch(e){}
 }
 
-// Start Game Night sequence: hold both hands up to summon, then fist -> open palm -> peace.
-const seqPrompt=document.getElementById('seqPrompt');
-const seqSteps=[...document.querySelectorAll('#seqPrompt .seqStep')];
-const SEQ=['Closed_Fist','Open_Palm','Victory'];
-let seqArmed=false,seqStep=0,bothSince=0,seqHoldGesture=null,seqHoldSince=0,seqDeadline=0;
-function renderSeq(){
-  seqPrompt.classList.toggle('open',seqArmed);
-  seqSteps.forEach((el,i)=>{
-    el.classList.toggle('done',seqArmed&&i<seqStep);
-    el.classList.toggle('next',seqArmed&&i===seqStep);
-  });
-}
-function resetSeq(){seqArmed=false;seqStep=0;bothSince=0;seqHoldGesture=null;renderSeq();}
-function updateSequence(now,handGestures,handCount){
-  if(overlay.classList.contains('open'))return;
-  if(!seqArmed){
-    if(handCount>=2){
-      if(!bothSince)bothSince=now;
-      else if(now-bothSince>1000){
-        seqArmed=true;seqStep=0;seqDeadline=now+25000;seqHoldGesture=null;renderSeq();
-        setLabel('Complete the sequence');
-      }
-    }else bothSince=0;
-    return;
-  }
-  if(now>seqDeadline){resetSeq();setLabel('Show a hand sign');return;}
-  const want=SEQ[seqStep];
-  const seen=handGestures.includes(want);
-  if(!seen){seqHoldGesture=null;return;}
-  if(seqHoldGesture!==want){seqHoldGesture=want;seqHoldSince=now;return;}
-  if(now-seqHoldSince<750)return;
-  seqStep++;seqHoldGesture=null;seqDeadline=now+25000;renderSeq();
-  if(seqStep>=SEQ.length){
-    setLabel('Game night begins');
-    setTimeout(()=>{location.href='https://peter-duy.github.io/christmas-game-night/';},1400);
-    seqArmed=false;
-  }
-}
 function loop(now){
   raf=requestAnimationFrame(loop);
   if(!recognizer||!stream||video.readyState<2||video.currentTime===lastVideoTime)return;
@@ -350,14 +301,11 @@ function loop(now){
   updateElves(now);
   let result;
   try{result=recognizer.recognizeForVideo(video,now);}catch(e){return;}
-  let best=null;const handGestures=[];
+  let best=null;
   for(const hand of (result.gestures||[])){
     const g=hand&&hand[0];
-    if(g&&g.score>=0.6){handGestures.push(g.categoryName);if(!best||g.score>best.score)best=g;}
+    if(g&&g.score>=0.6&&(!best||g.score>best.score))best=g;
   }
-  const handCount=(result.landmarks||[]).length;
-  updateSequence(now,handGestures,handCount);
-  if(seqArmed){holdGesture=null;clearHot();return;}
   const card=best?cards.find(c=>c.dataset.gesture===best.categoryName):null;
   if(!card||now<cooldownUntil){
     holdGesture=null;clearHot();
